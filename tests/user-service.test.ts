@@ -14,7 +14,4 @@ describe('user service', () => {
     expect(() => createUser({ email: 'invalid', displayName: 'A' })).toThrow();
   });
 
-  it('reports a missing user', () => {
-    expect(() => getUser('missing')).toThrow('user not found');
-  });
 });

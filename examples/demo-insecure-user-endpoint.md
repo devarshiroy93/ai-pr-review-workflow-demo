@@ -9,4 +9,4 @@ Use this change set to create the intentionally bad companion PR. It removes the
    } catch {
 ```
 
-The source branch intentionally remains secure; this file documents the demo PR without weakening the checked-in baseline.
+The baseline branch remains secure; this branch intentionally contains the insecure change so the reviewer can flag it in a pull request.
