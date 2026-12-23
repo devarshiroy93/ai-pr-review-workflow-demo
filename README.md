@@ -21,6 +21,37 @@ PR opened/updated → GitHub Actions → Lint / Typecheck / Tests
 
 AI review supplements deterministic tooling; it does not replace linting, type checks or automated tests. The action has only `contents: read` and `pull-requests: write` permissions. The API key comes from the `OPENAI_API_KEY` GitHub Actions secret and is never logged.
 
+## Architecture
+
+```text
+                    Pull Request
+                         │
+                         ▼
+                  GitHub Actions
+                         │
+               ┌─────────┴─────────┐
+               ▼                   ▼
+       Deterministic Checks    Context Builder
+       ───────────────────     ───────────────
+       Lint                    Diff
+       TypeScript              Related files
+       Tests                   Repository rules
+       Static checks           PR metadata
+               │                   │
+               └─────────┬─────────┘
+                         ▼
+                    LLM Reviewer
+                         │
+                         ▼
+                Schema Validation
+                         │
+                         ▼
+                   PR Findings
+                         │
+                         ▼
+                   Human Review
+```
+
 ## What the demo shows
 
 - Context gathering includes the diff, surrounding code, related files, PR metadata and `config/review-rules.md`.
