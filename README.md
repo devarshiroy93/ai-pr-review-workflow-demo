@@ -17,11 +17,14 @@ PR opened/updated → GitHub Actions → Lint / Typecheck / Tests
       → Human reviewer makes final decision
 ```
 
+**[See the live demo PR → #1](https://github.com/devarshiroy93/ai-pr-review-workflow-demo/pull/1)**
+
 AI review supplements deterministic tooling; it does not replace linting, type checks or automated tests. The action has only `contents: read` and `pull-requests: write` permissions. The API key comes from the `OPENAI_API_KEY` GitHub Actions secret and is never logged.
 
 ## What the demo shows
 
 - Context gathering includes the diff, surrounding code, related files, PR metadata and `config/review-rules.md`.
+- For simplicity, this demo uses explicit related-file mappings; the production workflow used broader repository context discovery.
 - Reviews are schema-validated JSON before any comment is posted.
 - Pull request content is explicitly treated as untrusted input. Model output is never executed as shell commands.
 - Changes to `.github/workflows/**`, `package.json`, `Dockerfile`, security configuration or test configuration should receive explicit human attention.
@@ -49,7 +52,7 @@ This produced generic feedback and false positives because the model lacked surr
 
 ## Production Context
 
-The production version of this workflow was introduced across 20+ repositories. It combined deterministic checks with LLM-assisted review and repository-specific engineering guardrails. The workflow reduced common implementation and testing defects by approximately 15%. This repository is a simplified public demonstration of the approach.
+The production version of this workflow was introduced across 20+ repositories. It combined deterministic checks with LLM-assisted review and repository-specific engineering guardrails. The workflow reduced common implementation and testing defects by approximately 15%. This repository is a simplified public demonstration of the approach; the underlying enterprise measurement data is not included here.
 
 ## Demo PR
 

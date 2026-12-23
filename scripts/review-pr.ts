@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 type Severity = 'critical' | 'high' | 'medium' | 'low';
 type Category = 'security' | 'logic' | 'architecture' | 'reliability' | 'testing' | 'maintainability';
@@ -8,18 +8,36 @@ interface Review { summary: string; findings: Finding[]; }
 const severities = new Set<Severity>(['critical', 'high', 'medium', 'low']);
 const categories = new Set<Category>(['security', 'logic', 'architecture', 'reliability', 'testing', 'maintainability']);
 
+function gatheredFiles(): Set<string> | undefined {
+  if (!existsSync('review-context.md')) return undefined;
+  const context = readFileSync('review-context.md', 'utf8');
+  const files = new Set<string>();
+  const changedSection = context.match(/## Changed files\r?\n([\s\S]*?)(?=\r?\n## )/);
+  changedSection?.[1].split(/\r?\n/).map((file) => file.trim()).filter(Boolean).forEach((file) => files.add(file));
+  for (const match of context.matchAll(/^### (.+)$/gm)) files.add(match[1].trim());
+  return files;
+}
+
 function validateReview(value: unknown): Review {
   if (!value || typeof value !== 'object') throw new Error('Review must be an object');
   const review = value as Record<string, unknown>;
   if (typeof review.summary !== 'string' || !Array.isArray(review.findings)) throw new Error('Invalid review shape');
+  const contextFiles = gatheredFiles();
   const findings = review.findings.map((item) => {
     if (!item || typeof item !== 'object') throw new Error('Invalid finding');
     const finding = item as Record<string, unknown>;
-    if (typeof finding.file !== 'string' || typeof finding.line !== 'number' ||
+    const file = typeof finding.file === 'string' ? finding.file.replaceAll('\\', '/') : '';
+    const line = finding.line;
+    const fileExists = file.length > 0 && !file.startsWith('/') && !/^[A-Za-z]:/.test(file) && existsSync(file);
+    const lineExists = typeof line === 'number' && Number.isInteger(line) && line >= 1 &&
+      fileExists && line <= readFileSync(file, 'utf8').split(/\r?\n/).length;
+    const inGatheredContext = !contextFiles || contextFiles.has(file);
+    if (typeof finding.file !== 'string' || typeof line !== 'number' || !fileExists || !lineExists || !inGatheredContext ||
       typeof finding.message !== 'string' || typeof finding.suggestion !== 'string' ||
       !severities.has(finding.severity as Severity) || !categories.has(finding.category as Category)) {
-      throw new Error('Finding failed schema validation');
+      throw new Error(`Finding failed schema validation: ${String(finding.file)}:${String(finding.line)}`);
     }
+    finding.file = file;
     return finding as unknown as Finding;
   });
   return { summary: review.summary, findings };
