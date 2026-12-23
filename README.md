@@ -29,16 +29,22 @@ AI review supplements deterministic tooling; it does not replace linting, type c
                          ▼
                   GitHub Actions
                          │
-               ┌─────────┴─────────┐
-               ▼                   ▼
-       Deterministic Checks    Context Builder
-       ───────────────────     ───────────────
-       Lint                    Diff
-       TypeScript              Related files
-       Tests                   Repository rules
-       Static checks           PR metadata
-               │                   │
-               └─────────┬─────────┘
+                         ▼
+                Deterministic Checks
+                ───────────────────
+                Lint
+                TypeScript
+                Tests
+                Static checks
+                         │
+                         ▼
+                   Context Builder
+                   ───────────────
+                   Diff
+                   Related files
+                   Repository rules
+                   PR metadata
+                         │
                          ▼
                     LLM Reviewer
                          │
@@ -87,7 +93,7 @@ The production version of this workflow was introduced across 20+ repositories. 
 
 ## Demo PR
 
-The intended companion branch is `demo/insecure-user-endpoint`. It demonstrates a missing authorization check, a controller that bypasses the service layer, and a missing error-path test so the review can flag realistic issues without using proprietary code.
+The intended companion branch is `demo/insecure-user-endpoint`. It demonstrates a missing authentication check, a controller that bypasses the service layer, and a missing error-path test so the review can flag realistic issues without using proprietary code.
 
 ## Local development
 
@@ -105,4 +111,3 @@ To format a validated sample response as a PR comment:
 node dist/scripts/review-pr.js examples/review.json
 ```
 
-The public artifact is a sanitized recreation of an engineering workflow, not the proprietary production implementation.
