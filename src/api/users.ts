@@ -1,4 +1,5 @@
-import { createUser, getUser } from '../services/user-service';
+import { findUserById } from '../db/users';
+import { createUser } from '../services/user-service';
 
 export interface RequestLike {
   body?: { email?: unknown; displayName?: unknown };
@@ -24,10 +25,6 @@ export function postUser(req: RequestLike, res: ResponseLike): ResponseLike {
 }
 
 export function getUserById(req: RequestLike, res: ResponseLike): ResponseLike {
-  if (!req.user) return res.status(401).json({ error: 'authentication required' });
-  try {
-    return res.status(200).json(getUser(req.params.id));
-  } catch {
-    return res.status(404).json({ error: 'user not found' });
-  }
+  const user = findUserById(req.params.id);
+  return user ? res.status(200).json(user) : res.status(404).json({ error: 'user not found' });
 }
